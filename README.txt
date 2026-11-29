@@ -1,0 +1,9 @@
+RiftVault 0.2.0-beta — UNRELEASED Phase 1 preview
+
+Free, local-first browser-based Riftbound collection manager and scanner. Install/run over HTTPS (for Android) or localhost (for desktop); camera requires browser permission. No account, paid API, or image upload service is required.
+
+Automatic artwork recognition requires a local reference image for each card: on the Scanner screen, enter name/set/number and choose a permitted clear image, then Save local artwork reference. The app stores only an image fingerprint in the existing riftvault-v1 local storage object. Add more card metadata via JSON import (array of {"name":"...","set":"...","number":"..."}). The one built-in metadata test fixture is Twilight Shroud / Vendetta / 031; no copyrighted card artwork is bundled.
+
+With a reference enrolled, tap Start continuous camera, align an upright card with the dashed guide and hold steady for three frames. A high-confidence unambiguous match adds automatically; keep the card in view and it will not count again. Remove it for two analysis frames, or tap Next copy to scan another identical card. Unknown/ambiguous cards require manual correction and confirmation. The Undo last scan control reverses the latest scanner entry while no intervening changes have occurred. An image-file fallback and optional OCR text reader are also provided.
+
+The v0.1 collection key, cards, saved decks and manual prices are preserved. Export a JSON backup before making updates or clearing site data; backups now include card catalog metadata and artwork descriptors. Old backups continue to import. Unrelated pricing/deck feature development is deferred. See CHANGELOG.md and ROADMAP.md for tests, known limitations and physical device acceptance requirements.
