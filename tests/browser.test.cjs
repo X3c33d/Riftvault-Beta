@@ -93,6 +93,11 @@ async function main(){
     await page.getByRole('button',{name:'Remove references'}).click();
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).artworkRefs.length===0);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),1);
+    await page.getByRole('button',{name:'Collection',exact:true}).click();
+    const csv=Buffer.from("Quantity,Card Name,Collector Number,Expansion,Condition,Language,Finish\n1,Twilight Shroud,031,VEN,Near Mint,English,Standard\n1,Mesmerize,052,VEN,Near Mint,English,Standard\n1,Punching Poro,007,VEN,Near Mint,English,Standard\n");
+    for(let i=0;i<2;i++){await page.locator('#desktop-csv').setInputFiles({name:'collection.csv',mimeType:'text/csv',buffer:csv});await page.waitForFunction(()=>document.querySelector('#csv-status').textContent.includes('Imported 3 cards'));}
+    const imported=await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.filter(c=>c.source==='desktop-csv'));
+    assert.equal(imported.length,3);assert.equal(imported[0].number,'031');
     assert.deepEqual(errors,[]);
     console.log('PASS: Chromium artwork scanner, duplicate protection, undo, reference deletion, legacy data and backup');
   } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

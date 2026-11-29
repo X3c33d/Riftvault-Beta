@@ -21,8 +21,9 @@ jobs:
           node --check collection.js
           node --check scanner.js
           node --check sw.js
+          node --check csv-import.js
       - name: Unit and scanner workflow tests
-        run: node --test tests/vision.test.cjs tests/collection.test.cjs tests/scanner.test.cjs tests/scanner-integration.test.cjs
+        run: node --test tests/vision.test.cjs tests/collection.test.cjs tests/scanner.test.cjs tests/scanner-integration.test.cjs tests/csv-import.test.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
