@@ -70,13 +70,14 @@
       const fingerprint = await Vision.describeSource(source);
       const result = Vision.match(records(), fingerprint);
       if (!result || !result.accepted) {
-        if (automatic) gate.observe('');
+        if (automatic && !result) gate.observe('');
         if (!automatic) {
           if (result) {
             setCandidate(result.card, result.confidence);
             status('Uncertain artwork match. Check the fields; nothing was added automatically.');
           } else status('No reliable artwork match. Add a reference photo or enter the card manually.');
         } else if (!records().length) status('No artwork references yet. Add a reference photo below to enable recognition.');
+        else status(result ? 'Best match: '+label(result.card)+' · '+Math.round(result.confidence*100)+'% similarity; need 91%. Nothing added.' : 'No usable artwork detected. Hold one card steady.');
         return;
       }
       if (automatic) {
@@ -186,17 +187,18 @@
     finally { busy = false; }
   }
   async function addReference() {
+    const report = s => { status(s); if ($('ref-status')) $('ref-status').textContent=s; };
     const file = $('ref-photo').files[0];
     const card = { name: normalize($('ref-name').value), set: normalize($('ref-set').value), number: normalize($('ref-code').value) };
-    if (!file || !card.name) return status('Choose a reference image and enter its correct card name.');
+    if (!file || !card.name) return report('Choose a reference image and enter its correct card name.');
     try {
       const fingerprint = await Vision.describeSource(file);
-      if (fingerprint.variance < 50) return status('Reference image is too uniform. Use a clear card artwork photo.');
+      if (fingerprint.variance < 50) return report('Reference image is too uniform. Use a clear card artwork photo.');
       if (!Collection().addReference({ ...card, fingerprint })) throw new Error('Browser storage is full or unavailable');
       $('ref-photo').value = '';
       updateCounts();
-      status('Saved a local artwork reference for ' + label(card) + '. Camera matching is now available.');
-    } catch (error) { status('Unable to save reference: ' + error.message); }
+      report('Saved a local artwork reference for ' + label(card) + '. Camera matching is now available.');
+    } catch (error) { report('Unable to save reference: ' + error.message); }
   }
   async function importCatalog() {
     const file = $('catalog-file').files[0];

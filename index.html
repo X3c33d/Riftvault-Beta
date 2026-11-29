@@ -9,7 +9,7 @@
 </style>
 </head>
 <body>
-<header><p style="background:#5b3810;color:#fff4d0;border:2px solid #e9c785;border-radius:8px;padding:10px;font-weight:bold">BETA TEST SITE · Not the live RiftVault collection · Local test data only</p><h1>RiftVault <small>v0.2.0-beta · development preview</small></h1><p>Free, local-first Riftbound card collection and scanner. No account required.</p></header>
+<header><p style="background:#5b3810;color:#fff4d0;border:2px solid #e9c785;border-radius:8px;padding:10px;font-weight:bold">BETA TEST SITE · Not the live RiftVault collection · Local test data only</p><h1>RiftVault <small>v0.2.1-beta · development preview</small></h1><p>Free, local-first Riftbound card collection and scanner. No account required.</p></header>
 <nav aria-label="Main navigation"><button type="button" onclick="tab('collection')">Collection</button><button type="button" onclick="tab('scan')">Scanner</button><button type="button" onclick="tab('decks')">Decks</button><button type="button" onclick="tab('backup')">Backup</button></nav>
 <p id="status" role="status"></p>
 <section id="collection"><h2>My collection</h2><p id="totals"></p><label for="filter">Find a card</label> <input id="filter" placeholder="Filter collection" oninput="render()"><button type="button" onclick="snapshot()">Save value snapshot</button><div id="inventory"></div>
@@ -27,7 +27,7 @@
 <p><small>Optional OCR uses Tesseract.js (open source), which needs internet for its initial library/language download. Artwork matching and manual entry do not require OCR.</small></p></div>
 <div class="outline"><h3>Teach RiftVault artwork locally</h3><p>Enroll a clear, upright photograph or image of one card as a reference. Only its compact visual fingerprint is saved alongside your collection and included in JSON backups, not the image itself. Use images you are entitled to use.</p>
 <div class="fields"><label>Correct card name <input id="ref-name" placeholder="Twilight Shroud"></label><label>Set <input id="ref-set" placeholder="Vendetta"></label><label>Number <input id="ref-code" placeholder="031"></label></div>
-<p><label>Reference card image <input id="ref-photo" type="file" accept="image/*"></label></p><button type="button" id="ref-add">Save local artwork reference</button><div id="reference-list" aria-label="Manage saved local artwork references"></div>
+<p><label>Reference card image <input id="ref-photo" type="file" accept="image/*"></label></p><button type="button" id="ref-add">Save local artwork reference</button><p id="ref-status" role="status"></p><div id="reference-list" aria-label="Manage saved local artwork references"></div>
 <hr><h3>Offline card metadata catalog</h3><p>Includes the Twilight Shroud — Vendetta 031 acceptance fixture. Import more names/set numbers from a JSON array (fields <code>name</code>, <code>set</code>, <code>number</code>). Metadata alone cannot recognize artwork; each artwork needs a reference image.</p>
 <p><input id="catalog-file" type="file" accept=".json,application/json"><button type="button" id="catalog-import">Import local card catalog JSON</button></p></div>
 <details><summary>Legacy single-photo OCR tool</summary><p>Kept for compatibility with the v0.1 prototype.</p><input type="file" accept="image/*" capture="environment" id="photo"><button type="button" onclick="scan()">Recognize text</button><textarea id="ocr" placeholder="Recognized text" rows="5"></textarea><button type="button" onclick="useText()">Search selected text / first line</button></details></section>

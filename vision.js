@@ -110,6 +110,22 @@
     }
     reset() { this.candidate = ''; this.frames = 0; this.locked = ''; this.absences = 0; }
   }
+  // Find strong, approximately rectangular borders in a downsampled frame.
+  function detectBounds(data,w,h) {
+    const gray=(x,y)=>{const i=(y*w+x)*4;return luminance(data[i],data[i+1],data[i+2]);};
+    const xs=[],ys=[];
+    for(let x=2;x<w-2;x++){let s=0;for(let y=2;y<h-2;y++)s+=Math.abs(gray(x+1,y)-gray(x-1,y));xs.push({p:x,s:s/(h-4)});}
+    for(let y=2;y<h-2;y++){let s=0;for(let x=2;x<w-2;x++)s+=Math.abs(gray(x,y+1)-gray(x,y-1));ys.push({p:y,s:s/(w-4)});}
+    const peaks=(a)=>a.sort((a,b)=>b.s-a.s).reduce((out,v)=>{if(out.length<12&&v.s>12&&!out.some(q=>Math.abs(q.p-v.p)<4))out.push(v);return out;},[]);
+    const X=peaks(xs),Y=peaks(ys);let best=null;
+    for(const l of X)for(const r of X)for(const t of Y)for(const b of Y){
+      const bw=r.p-l.p,bh=b.p-t.p;if(bw<w*.25||bh<h*.25)continue;
+      const ratio=bw/bh, error=Math.min(Math.abs(ratio/.714-1),Math.abs(ratio/1.4-1));if(error>.12)continue;
+      const score=(l.s+r.s+t.s+b.s)*(1-error)*Math.sqrt(bw*bh/(w*h));
+      if(!best||score>best.score)best={x:l.p,y:t.p,w:bw,h:bh,score};
+    }
+    return best;
+  }
   async function describeSource(source) {
     if (typeof document === 'undefined') throw new Error('Image canvas unavailable');
     let bitmap = source, close = false;
@@ -124,6 +140,16 @@
       const canvas = document.createElement('canvas'); canvas.width = WIDTH; canvas.height = HEIGHT;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) throw new Error('Canvas unavailable');
+      const probe=document.createElement('canvas');const scale=Math.min(1,160/Math.max(w,h));
+      probe.width=Math.round(w*scale);probe.height=Math.round(h*scale);
+      const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bitmap,0,0,probe.width,probe.height);
+      const bounds=detectBounds(pc.getImageData(0,0,probe.width,probe.height).data,probe.width,probe.height);
+      if(bounds && bounds.w*bounds.h < probe.width*probe.height*.88){
+        const sx=bounds.x/scale,sy=bounds.y/scale,sw=bounds.w/scale,sh=bounds.h/scale;
+        if(sw>sh){ctx.translate(WIDTH,0);ctx.rotate(Math.PI/2);ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,HEIGHT,WIDTH);}
+        else ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,WIDTH,HEIGHT);
+        return describePixels(ctx.getImageData(0,0,WIDTH,HEIGHT).data,WIDTH,HEIGHT);
+      }
       const aspect = WIDTH / HEIGHT, inputAspect = w / h;
       const sw = inputAspect > aspect ? h * aspect : w;
       const sh = inputAspect > aspect ? h : w / aspect;
@@ -131,5 +157,5 @@
       return describePixels(ctx.getImageData(0, 0, WIDTH, HEIGHT).data, WIDTH, HEIGHT);
     } finally { if (close && bitmap.close) bitmap.close(); }
   }
-  return { describePixels, describeSource, validFingerprint, similarity, identity, match, ScanGate };
+  return { detectBounds, describePixels, describeSource, validFingerprint, similarity, identity, match, ScanGate };
 });
