@@ -1,0 +1,39 @@
+name: RiftVault Phase 1 Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax
+        run: |
+          node --check app.js
+          node --check vision.js
+          node --check collection.js
+          node --check scanner.js
+          node --check sw.js
+      - name: Unit and scanner workflow tests
+        run: node --test tests/vision.test.cjs tests/collection.test.cjs tests/scanner.test.cjs tests/scanner-integration.test.cjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install free open-source browser test harness
+        run: npm install --no-save --no-package-lock playwright@1.56.1
+      - name: Install Chromium for CI
+        run: npx playwright install --with-deps chromium
+      - name: Run artwork scanner browser test
+        run: node tests/browser.test.cjs
