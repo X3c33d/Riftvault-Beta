@@ -1,9 +1,9 @@
-/* RiftVault 0.2: safe scanner transactions against the original riftvault-v1 key.
+/* RiftVault 0.2: safe scanner transactions against the original riftvault-beta-v1 key.
  * All reference descriptors and card metadata are included in the existing JSON backup.
  */
 (function (root) {
   'use strict';
-  const KEY = 'riftvault-v1';
+  const KEY = 'riftvault-beta-v1';
   const STARTER_CARDS = Object.freeze([
     { name: 'Twilight Shroud', set: 'Vendetta', number: '031' } // user-specified acceptance fixture
   ]);

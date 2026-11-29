@@ -5,12 +5,12 @@ const vm = require('node:vm');
 const Vision = require('../vision.js');
 const source = fs.readFileSync(require('node:path').join(__dirname,'../collection.js'),'utf8');
 function setup(initial) {
-  const db = new Map([['riftvault-v1', JSON.stringify(initial)]]);
+  const db = new Map([['riftvault-beta-v1', JSON.stringify(initial)]]);
   let fail=false, renders=0, lastStatus='';
   const context=vm.createContext({window:{RiftVaultVision:Vision},localStorage:{setItem(k,v){if(fail)throw Error('quota');db.set(k,v)},getItem:k=>db.get(k)},render(){renders++},status(s){lastStatus=s}});
   vm.runInContext('let state = '+JSON.stringify(initial),context);
   vm.runInContext(source,context);
-  return {api:context.window.RiftVaultCollection, get:()=>JSON.parse(db.get('riftvault-v1')),
+  return {api:context.window.RiftVaultCollection, get:()=>JSON.parse(db.get('riftvault-beta-v1')),
     setFail:v=>{fail=v},getRenders:()=>renders,getStatus:()=>lastStatus,
     changeCard:()=>vm.runInContext("state.cards.push({name:'Manual change',variant:'',price:null,id:'',qty:1})",context)};
 }
