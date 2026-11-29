@@ -23,7 +23,7 @@ async function main(){
     browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
     const context=await browser.newContext({acceptDownloads:true});
     await context.addInitScript(seed=>{
-      if(location.hostname==='127.0.0.1')localStorage.setItem('riftvault-v1',JSON.stringify(seed));
+      if(location.hostname==='127.0.0.1')localStorage.setItem('riftvault-beta-v1',JSON.stringify(seed));
     },old);
     const page=await context.newPage();
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
@@ -52,9 +52,9 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector('#scan-name').value==='Twilight Shroud');
     assert.match(await page.locator('#scan-status').innerText(),/Artwork match found/);
     await page.locator('#scan-confirm').click();
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-v1')).cards.length),2);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.length),2);
     await page.locator('#scan-undo').click();
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-v1')).cards.length),1);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.length),1);
     await page.evaluate(async uri=>{
       const img=new Image();img.src=uri;await img.decode();
       navigator.mediaDevices.getUserMedia=async()=>{
@@ -68,14 +68,14 @@ async function main(){
     await page.waitForFunction(()=>document.querySelector('#scan-start').disabled,{timeout:15000});
     await page.evaluate(()=>{RiftVaultScanner.gate.cooldownMs=0;});
     await page.evaluate(async()=>{for(let i=0;i<4;i++)await RiftVaultScanner.analyzeSource(document.querySelector('#scan-video'),true);});
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),1);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),1);
     await page.evaluate(async()=>{for(let i=0;i<4;i++)await RiftVaultScanner.analyzeSource(document.querySelector('#scan-video'),true);});
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),1);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),1);
     await page.locator('#scan-next').click();
     await page.evaluate(async()=>{for(let i=0;i<4;i++)await RiftVaultScanner.analyzeSource(document.querySelector('#scan-video'),true);});
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),2);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),2);
     await page.locator('#scan-undo').click();
-    const snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-v1')));
+    const snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')));
     assert.equal(snapshot.cards.find(c=>c.name==='Twilight Shroud').qty,1);
     assert.deepEqual(snapshot.decks,old.decks);
     assert.deepEqual(snapshot.cards[0],old.cards[0]);
@@ -91,8 +91,8 @@ async function main(){
     page.on('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Scanner',exact:true}).click();
     await page.getByRole('button',{name:'Remove references'}).click();
-    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('riftvault-v1')).artworkRefs.length===0);
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),1);
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).artworkRefs.length===0);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.find(c=>c.name==='Twilight Shroud')?.qty),1);
     assert.deepEqual(errors,[]);
     console.log('PASS: Chromium artwork scanner, duplicate protection, undo, reference deletion, legacy data and backup');
   } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

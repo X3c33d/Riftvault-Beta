@@ -15,6 +15,6 @@ assert.equal(parse('Twilight Shroud\nVENDETTA 031').set,'Vendetta');
 assert.equal(parse('Twilight Shroud\nVENDETTA 031').number,'031');
 assert.equal(parse('').name,'');
 assert.ok(html.includes('vision.js')&&html.includes('collection.js')&&html.includes('scanner.js'));
-assert.match(app,/riftvault-v1/);
+assert.match(app,/riftvault-beta-v1/);
 assert.ok(sw.includes('vision.js')&&sw.includes('collection.js')&&sw.includes('scanner.js'));
 console.log('RiftVault v0.2 scanner smoke checks passed');

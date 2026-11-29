@@ -24,3 +24,6 @@ Artwork matching is still based on image fingerprints, not trained ML; lighting,
 CI runs on pull requests and commits to main using Node and Chromium.
 
 Source: https://github.com/X3c33d/Riftvault/pull/1
+
+## v0.2.1 staging
+Experimental rectangular border detection, live similarity feedback, inline enrollment feedback. No threshold reduction. Beta now uses its own storage key because GitHub Pages project paths share an origin; old shared storage is untouched. Export old data before upgrading if needed; enroll reference again. Perspective correction and robust feature matching remain pending.

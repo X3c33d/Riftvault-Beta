@@ -64,3 +64,4 @@ test('manual reset explicitly permits scanning another identical copy',()=>{
   gate.observe('a',0); assert(gate.observe('a',1));
   gate.reset(); gate.observe('a',2); assert(gate.observe('a',3));
 });
+test('detects a centered rectangular card against a flat background',()=>{const w=120,h=160,d=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,v=x>=25&&x<95&&y>=30&&y<128?200:20;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}const b=Vision.detectBounds(d,w,h);assert(b);assert(Math.abs(b.x-25)<=2);assert(Math.abs(b.y-30)<=2);});
