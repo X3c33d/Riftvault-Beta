@@ -29,6 +29,7 @@ async function main(){
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
     assert.match(await page.locator('#totals').innerText(),/2 cards/);
+    await page.getByRole('button',{name:'Expand all sets'}).click();
     assert.match(await page.locator('#inventory').innerText(),/Existing Card/);
     await page.getByRole('button',{name:'Scanner',exact:true}).click();
     assert.match(await page.locator('#scan-library-count').innerText(),/1 catalog cards/);
@@ -98,6 +99,17 @@ async function main(){
     for(let i=0;i<2;i++){await page.locator('#desktop-csv').setInputFiles({name:'collection.csv',mimeType:'text/csv',buffer:csv});await page.waitForFunction(()=>document.querySelector('#csv-status').textContent.includes('Imported 3 cards'));}
     const imported=await page.evaluate(()=>JSON.parse(localStorage.getItem('riftvault-beta-v1')).cards.filter(c=>c.source==='desktop-csv'));
     assert.equal(imported.length,3);assert.equal(imported[0].number,'031');
+    const ven=page.locator('#inventory details[data-set="VEN"]');
+    assert.equal(await ven.count(),1);
+    assert.match(await ven.locator('summary').textContent(),/3 cards/);
+    await page.getByRole('button',{name:'Expand all sets'}).click();
+    assert.equal(await ven.evaluate(e=>e.open),true);
+    assert.match(await ven.locator('article').first().textContent(),/Mesmerize/);
+    await page.getByRole('button',{name:'Collapse all sets'}).click();
+    assert.equal(await ven.evaluate(e=>e.open),false);
+    await page.locator('#filter').fill('Punching Poro');
+    assert.equal(await ven.evaluate(e=>e.open),true);
+    assert.equal(await ven.locator('article').count(),1);
     assert.deepEqual(errors,[]);
     console.log('PASS: Chromium artwork scanner, duplicate protection, undo, reference deletion, legacy data and backup');
   } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
