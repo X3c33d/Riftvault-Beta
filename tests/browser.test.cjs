@@ -110,6 +110,26 @@ async function main(){
     await page.locator('#filter').fill('Punching Poro');
     assert.equal(await ven.evaluate(e=>e.open),true);
     assert.equal(await ven.locator('article').count(),1);
+    await page.getByRole('button',{name:'Decks',exact:true}).click();
+    await page.locator('#lab-name').fill('Synthetic reference');
+    await page.locator('#lab-url').fill('https://example.com/deck');
+    await page.locator('#lab-list').fill('3 VEN-052 Mesmerize');
+    await page.getByRole('button',{name:'Save reference',exact:true}).click();
+    assert.match(await page.locator('#lab-results').innerText(),/1\/3 exact printing copies available/);
+    assert.match(await page.locator('#lab-results').innerText(),/2 copies unpriced/);
+    await page.locator('#lab-prices').fill('VEN-052 1.25');
+    await page.getByRole('button',{name:'Compare references',exact:true}).click();
+    assert.match(await page.locator('#lab-results').innerText(),/\$2\.50 additional/);
+    await page.locator('#lab-mode').selectOption('owned');
+    await page.getByRole('button',{name:'Compare references',exact:true}).click();
+    assert.match(await page.locator('#lab-results').innerText(),/No matching/);
+    await page.locator('#lab-mode').selectOption('budget');
+    await page.locator('#lab-budget').fill('2.50');
+    await page.getByRole('button',{name:'Compare references',exact:true}).click();
+    assert.match(await page.locator('#lab-results').innerText(),/\$2\.50 additional/);
+    await page.locator('#lab-reserved').fill('1 VEN-052 Mesmerize');
+    await page.getByRole('button',{name:'Compare references',exact:true}).click();
+    assert.match(await page.locator('#lab-results').innerText(),/No matching/);
     assert.deepEqual(errors,[]);
     console.log('PASS: Chromium artwork scanner, duplicate protection, undo, reference deletion, legacy data and backup');
   } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
