@@ -9,7 +9,28 @@ function evaluate(refs,cards,reserved,prices,mode='all',budget=Infinity){return 
 if(typeof module==='object')module.exports={parse,compare,rank,parsePrices,evaluate};
 if(!root)return;
 const $=id=>document.getElementById(id);let refs=[];try{refs=JSON.parse(localStorage.getItem('riftvault-reference-lab-v1'))||[];}catch{}
-function show(){const out=$('lab-results');out.replaceChildren();const reserved=$('lab-reserved').value.trim()?parse($('lab-reserved').value):[];const mode=$('lab-mode').value,raw=$('lab-budget').value;const budget=raw===''?Infinity:Math.round(Number(raw)*100);if(mode==='budget'&&(!Number.isFinite(budget)||budget<0))throw Error('Enter a valid budget');const results=evaluate(refs,state.cards,reserved,parsePrices($('lab-prices').value),mode,budget);if(!results.length)out.textContent='No matching complete reference decks in this mode.';for(const r of results){const section=document.createElement('details');section.open=true;const summary=document.createElement('summary');summary.textContent=r.name+' — '+r.owned+'/'+r.total+' exact printing copies available · '+(r.unknown?'at least section.append(summary);const a=document.createElement('a');a.href=r.url;a.textContent='Reference source';a.target='_blank';a.rel='noopener noreferrer';section.append(a);for(const c of r.rows){const p=document.createElement('p');const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.disabled=c.owned===0;label.append(check,document.createTextNode(' Pull '+c.owned+' of '+c.qty+' × '+c.name+' · '+c.id+' · '+c.missing+' missing'));p.append(label);if(c.missing){const buy=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';buy.append(cb,document.createTextNode(' Buy '+c.missing+' · '+(c.unitCents===undefined?'price unknown':'}out.append(section);}}
+function show(){
+ const out=$('lab-results');out.replaceChildren();
+ const reserved=$('lab-reserved').value.trim()?parse($('lab-reserved').value):[];
+ const mode=$('lab-mode').value,raw=$('lab-budget').value;
+ const budget=raw===''?Infinity:Math.round(Number(raw)*100);
+ if(mode==='budget'&&(!Number.isFinite(budget)||budget<0))throw Error('Enter a valid budget');
+ const results=evaluate(refs,state.cards,reserved,parsePrices($('lab-prices').value),mode,budget);
+ const money=c=>'$'+(c/100).toFixed(2);
+ if(!results.length)out.textContent='No matching complete reference decks in this mode.';
+ for(const r of results){
+ const section=document.createElement('details');section.open=true;
+ const summary=document.createElement('summary');
+ summary.textContent=r.name+' — '+r.owned+'/'+r.total+' exact printing copies available · '+(r.unknown?'at least '+money(r.knownCents)+'; '+r.unknown+' copies unpriced':money(r.totalCents)+' additional');
+ section.append(summary);
+ const a=document.createElement('a');a.href=r.url;a.textContent='Reference source';a.target='_blank';a.rel='noopener noreferrer';section.append(a);
+ for(const c of r.rows){
+ const p=document.createElement('p'),label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.disabled=c.owned===0;
+ label.append(check,document.createTextNode(' Pull '+c.owned+' of '+c.qty+' × '+c.name+' · '+c.id+' · '+c.missing+' missing'));p.append(label);
+ if(c.missing){const buy=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';buy.append(cb,document.createTextNode(' Buy '+c.missing+' · '+(c.unitCents===undefined?'price unknown':money(c.unitCents)+' each / '+money(c.unitCents*c.missing)+' total')));p.append(document.createElement('br'),buy);}
+ section.append(p);}
+ out.append(section);}
+}
 root.addCompetitiveReference=function(){try{const name=$('lab-name').value.trim(),url=new URL($('lab-url').value);if(!name||url.protocol!=='https:')throw Error('Enter a reference name and HTTPS source');const rows=parse($('lab-list').value);const next=[...refs.filter(r=>r.name!==name),{name,url:url.href,rows}];localStorage.setItem('riftvault-reference-lab-v1',JSON.stringify(next));refs=next;show();$('lab-status').textContent='Reference saved locally.';}catch(e){$('lab-status').textContent=e.message;}};
 root.compareCompetitiveReferences=function(){try{show();$('lab-status').textContent='Ranked by exact-printing ownership, not competitive strength.';}catch(e){$('lab-status').textContent=e.message;}};
 })(typeof window!=='undefined'?window:null);
