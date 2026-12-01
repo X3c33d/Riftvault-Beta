@@ -29,6 +29,7 @@ async function main(){
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
     assert.match(await page.locator('#totals').innerText(),/2 cards/);
+    await page.getByRole('button',{name:'Expand all sets'}).click();
     assert.match(await page.locator('#inventory').innerText(),/Existing Card/);
     await page.getByRole('button',{name:'Scanner',exact:true}).click();
     assert.match(await page.locator('#scan-library-count').innerText(),/1 catalog cards/);
