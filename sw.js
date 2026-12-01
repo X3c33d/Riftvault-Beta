@@ -1,6 +1,6 @@
 /* Cache only app assets. Never cache collection data or camera images. */
-const CACHE = 'riftvault-beta-0.3.1';
-const ASSETS = ['./','./index.html','./app.js','./vision.js','./collection.js','./scanner.js','./csv-import.js','./manifest.json','./icon.svg'];
+const CACHE = 'riftvault-beta-0.4.0-dev';
+const ASSETS = ['./','./index.html','./app.js','./vision.js','./collection.js','./scanner.js','./csv-import.js','./deck-lab.js','./manifest.json','./icon.svg'];
 self.addEventListener('install', event => event.waitUntil(
   caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
 ));
